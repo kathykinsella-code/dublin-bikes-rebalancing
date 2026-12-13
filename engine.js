@@ -272,7 +272,9 @@ export function bigDataContext({ summaryRows, thresholds, hourlyRows, monthlyRow
     definitions: {
       empty_rate: "share of station-hours with 0 bikes (time-weighted)",
       trend_change: "ALL-DAY empty rate (not just mornings) Apr-Jun 2026 minus Jul-Sep 2025 (positive = getting worse); empty_first3_months / empty_last3_months are the all-day rates for those periods",
-      rain: "rainy hour = >= 0.5 mm; rain_ratio = median across hour bands and day types of rainy/dry empty rate",
+      rain: "rainy hour = >= 0.5 mm; rain_ratio = median across hour bands and day types of rainy/dry empty rate (controlled comparison)",
+      empty_dry_and_empty_rainy: "per-station ALL-DAY empty rate in dry vs rainy hours (all hours, all days, NOT weekday mornings, and NOT controlled for hour or season); use city.rain_ratio_median for the controlled effect",
+      weekday_am_empty: "per-station empty rate on weekdays 07:00-09:59 (the policy metric)",
     },
     findings: [
       "Out-of-service artefact: York Street West reported 0 bikes AND 0 docks in 20,038 snapshots (Jul-Nov 2025) while flagged renting. Raw ranking put it 1st (53% empty); after removing out-of-service snapshots it is 54th (8.3%).",

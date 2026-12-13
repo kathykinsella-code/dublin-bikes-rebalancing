@@ -42,7 +42,8 @@ THE DECISION POLICY (weekday morning rebalancing, v1)
 4. Rehearsal columns and notes: rehearsal_live_bikes replaces the live bike count for that row; rehearsal_max_drop replaces
    max_drop. Both are empty in normal use; when filled the answer is labelled REHEARSAL. Notes: "closed"/"suspended" -> excluded;
    "event" -> up one level; "no van access" -> recommended but cannot be served by van (manual action).
-5. Limited resource: 2 vans x 30 moves = 60 bike moves per morning. Bikes needed = target_fill_pct x capacity - live bikes,
+5. Limited resource: 2 vans x 30 moves = 60 bike moves per morning. Bikes needed = target_fill_pct x capacity (nearest whole
+   bike, halves up) - live bikes,
    capped at max_drop, never below 0. Allocate High first, then Elevated; tie-break: higher morning empty rate, then fewer live
    bikes, then lower station_id. Stations not served are "unserved - flag to supervisor". Vans load at the depot and top up from
    collect_ok stations that are at least 80% full now.
