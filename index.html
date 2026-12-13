@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Rebalancing</title>
+<meta name="description" content="Decision support for Dublin Bikes morning rebalancing: which stations the vans visit before 08:00.">
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1d2430; --muted: #5b6575; --line: #dde2ea;
+    --accent: #0b6e4f; --accent-ink: #ffffff;
+    --high: #b42318; --high-bg: #fdecea; --elev: #a15c00; --elev-bg: #fff4e0; --norm: #3d5a80; --norm-bg: #eaf0f7;
+    --warn-bg: #fff8e1; --warn-line: #e6c45a; --reh-bg: #fde7f3; --reh-line: #c2185b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12161c; --panel: #1b2129; --ink: #e6e9ee; --muted: #9aa5b5; --line: #2c3440;
+      --accent: #3fb68b; --accent-ink: #0b1210;
+      --high: #ff8a80; --high-bg: #3a1d1b; --elev: #ffc163; --elev-bg: #3a2c14; --norm: #9cc1ea; --norm-bg: #1c2a3a;
+      --warn-bg: #2f2a17; --warn-line: #8a7425; --reh-bg: #3a1a2b; --reh-line: #f06292;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12161c; --panel: #1b2129; --ink: #e6e9ee; --muted: #9aa5b5; --line: #2c3440;
+    --accent: #3fb68b; --accent-ink: #0b1210;
+    --high: #ff8a80; --high-bg: #3a1d1b; --elev: #ffc163; --elev-bg: #3a2c14; --norm: #9cc1ea; --norm-bg: #1c2a3a;
+    --warn-bg: #2f2a17; --warn-line: #8a7425; --reh-bg: #3a1a2b; --reh-line: #f06292;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  header h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  header p { margin: 4px 0; color: var(--muted); }
+  .disclaimer { display: inline-block; margin-top: 8px; padding: 6px 10px; border-radius: 6px; background: var(--norm-bg); color: var(--ink); font-weight: 600; }
+  section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 16px; }
+  h2 { font-size: 1.1rem; margin: 0 0 10px; }
+  .ask { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ask input { flex: 1 1 320px; min-width: 0; padding: 10px 12px; font: inherit; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 8px 12px; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chips button { font-size: .85rem; padding: 6px 10px; }
+  .answer { white-space: normal; }
+  .answer p { margin: 6px 0; }
+  .answer table { border-collapse: collapse; margin: 8px 0; }
+  .answer td, .answer th { border: 1px solid var(--line); padding: 4px 8px; }
+  .meta { color: var(--muted); font-size: .85rem; margin-top: 8px; }
+  .banner { padding: 10px 12px; border-radius: 8px; margin: 8px 0; border: 1px solid var(--warn-line); background: var(--warn-bg); }
+  .banner.reh { border-color: var(--reh-line); background: var(--reh-bg); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  .stat .k { color: var(--muted); font-size: .8rem; }
+  .stat .v { font-size: 1.25rem; font-weight: 700; }
+  .stat .s { color: var(--muted); font-size: .78rem; }
+  .table-wrap { overflow-x: auto; }
+  table.plan { border-collapse: collapse; width: 100%; min-width: 760px; font-size: .9rem; }
+  table.plan th, table.plan td { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: left; vertical-align: top; }
+  table.plan th { color: var(--muted); font-weight: 600; font-size: .8rem; }
+  .lvl { display: inline-block; padding: 1px 8px; border-radius: 999px; font-weight: 700; font-size: .8rem; text-transform: capitalize; }
+  .lvl.high { color: var(--high); background: var(--high-bg); }
+  .lvl.elevated { color: var(--elev); background: var(--elev-bg); }
+  .lvl.normal { color: var(--norm); background: var(--norm-bg); }
+  .src { color: var(--muted); font-size: .75rem; display: block; }
+  details summary { cursor: pointer; color: var(--accent); font-size: .85rem; }
+  details ol { margin: 6px 0 0; padding-left: 18px; font-size: .82rem; color: var(--muted); }
+  footer { color: var(--muted); font-size: .82rem; margin-top: 20px; }
+  footer a { color: var(--accent); }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Morning Rebalancing</h1>
+    <p><strong>For:</strong> Head of Operations, city bike-share (modelled on Dublin Bikes). <strong>Decision:</strong> which stations the two vans visit before the 08:00 weekday peak, with 60 bike moves.</p>
+    <p>Evidence: 12 months of Dublin Bikes history (7.1 million snapshots), the live station feed, the weather forecast and the operations Sheet, all read at the moment you ask.</p>
+    <span class="disclaimer">AI can make mistakes; a person makes the final decision.</span>
+  </header>
+
+  <section class="panel">
+    <h2>Ask</h2>
+    <form class="ask" id="askForm">
+      <input id="q" type="text" maxlength="600" placeholder="e.g. What should we do today?" aria-label="Your question" autocomplete="off">
+      <button class="primary" id="askBtn" type="submit">Ask</button>
+      <button id="newBtn" type="button" title="Forget earlier questions">New conversation</button>
+    </form>
+    <div class="chips" id="chips"></div>
+    <div id="answerBox" class="answer" style="margin-top:12px"></div>
+  </section>
+
+  <section class="panel">
+    <h2>The plan, as computed by code <span id="planTime" class="meta"></span></h2>
+    <div id="banners"></div>
+    <div class="grid" id="stats"></div>
+    <div class="table-wrap" style="margin-top:12px"><table class="plan" id="planTable"></table></div>
+    <p class="meta">Levels follow the Decision Policy: High &ge; 30.6% and Elevated &ge; 18.6% weekday 07:00&ndash;09:59 empty rate (from 12 months of data), then adjusted by live bikes, rain and Sheet notes. Open "why" on any row to see each rule applied.</p>
+    <button id="refreshBtn" type="button">Refresh live data</button>
+  </section>
+
+  <footer>
+    <p><strong>Sources.</strong> Historical: Dublin Bikes Historical Station Data, Dublin City Council / Smart Dublin, CC BY 4.0 (stored summary computed once; no raw rows are sent to the AI).
+      Live: Dublin Bikes GBFS station status (JCDecaux, listed by Dublin City Council / Smart Dublin, CC BY 4.0).
+      Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0).
+      Operations Sheet: station_id, name and capacity are real; all other Sheet values are fictional.</p>
+    <p>The AI (Anthropic Claude) only explains the plan computed above; its key is held server-side and never appears in this page.</p>
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

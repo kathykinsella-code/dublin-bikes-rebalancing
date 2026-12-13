@@ -1,0 +1,8 @@
+# never commit dependencies, build output or local secrets
+node_modules/
+worker/node_modules/
+worker/dist/
+worker/.wrangler/
+.dev.vars
+*.env
+.env*

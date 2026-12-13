@@ -1,0 +1,10 @@
+name = "bike-rebalancing"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ALLOWED_ORIGIN = "https://kathykinsella-code.github.io"
+# Same model as CA2 River Watch (chosen there for cost). To use a dearer brain, change this line and redeploy.
+MODEL = "claude-haiku-5-5"
+# ANTHROPIC_API_KEY is a SECRET added in the Cloudflare dashboard. It is never written in this repository.
