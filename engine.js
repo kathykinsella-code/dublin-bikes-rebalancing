@@ -267,7 +267,7 @@ export function bigDataContext({ summaryRows, thresholds, hourlyRows, monthlyRow
     empty_first3_months: r4(s.empty_first3), empty_last3_months: r4(s.empty_last3), trend_change: r4(s.trend_change),
   });
   return {
-    source: "[Summary] stored summary computed once in the Colab notebook from 7,145,706 Dublin Bikes snapshots, 1 Jul 2025 - 30 Jun 2026 (25-31 Jan 2026 missing in source). Rates are shares of station-time.",
+    source: "[Summary] stored summary computed once in the Colab notebook from 7,145,706 Dublin Bikes snapshots, 1 Jul 2025 - 30 Jun 2026 (no data 25 Jan - 5 Feb 2026 in source). Rates are shares of station-time.",
     city: { empty_rate: r4(thresholds.city_empty_rate), full_rate: r4(thresholds.city_full_rate), stations: thresholds.stations, rain_ratio_median: r4(thresholds.rain_ratio_median) },
     definitions: {
       empty_rate: "share of station-hours with 0 bikes (time-weighted)",
